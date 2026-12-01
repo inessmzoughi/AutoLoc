@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
+import java.math.BigDecimal;
 
 import java.util.List;
 
@@ -23,6 +24,43 @@ public class VehiculeController {
     @GetMapping
     public List<Vehicule> findAll() {
         return service.findAll();
+    }
+
+    @Operation(summary = "Lister les véhicules à partir d'un tarif journalier, du plus cher au moins cher")
+    @GetMapping("recherche/tarif-minimum")
+    public List<Vehicule> findByTarifMinimum(@RequestParam BigDecimal tarif) {
+        return service.findByTarifMinimum(tarif);
+    }
+
+    @Operation(summary = "Consulter un véhicule par immatriculation")
+    @GetMapping("recherche/immatriculation")
+    public Vehicule findByImmatriculation(@RequestParam String valeur) {
+        return service.findByImmatriculation(valeur);
+    }
+
+    @Operation(summary = "Lister les véhicules des agences ayant au moins l'effectif indiqué")
+    @GetMapping("recherche/effectif-agence")
+    public List<Vehicule> findByAgencySizeAtLeast(@RequestParam long effectif) {
+        return service.findByAgencySizeAtLeast(effectif);
+    }
+
+    @Operation(summary = "Lister les marques distinctes")
+    @GetMapping("marques")
+    public List<String> findDistinctMarques() {
+        return service.findDistinctMarques();
+    }
+
+    @Operation(summary = "Lister les véhicules dont le tarif dépasse la moyenne")
+    @GetMapping("recherche/tarif-superieur-moyenne")
+    public List<Vehicule> findAboveAveragePrice() {
+        return service.findAboveAveragePrice();
+    }
+
+    @Operation(summary = "Créer un véhicule avec des valeurs par défaut")
+    @PostMapping("defaut")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Vehicule createDefault() {
+        return service.createDefault();
     }
 
     @Operation(summary = "Consulter un véhicule")

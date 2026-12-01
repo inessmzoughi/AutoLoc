@@ -3,7 +3,6 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Paiement;
-import tn.esprit.autoloc.exception.ApiException;
 import tn.esprit.autoloc.repository.IPaiementRepository;
 
 import java.util.List;

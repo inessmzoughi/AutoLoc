@@ -1,7 +1,7 @@
 package tn.esprit.autoloc.service;
 
-public interface IEcritureService<T, ID> {
+public interface IEcritureService<T, H> {
     boolean check(T entity, boolean isNew);
     T create(T entity);
-    T update(ID id, T entity);
+    T update(H id, T entity);
 }

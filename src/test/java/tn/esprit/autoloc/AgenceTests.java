@@ -7,7 +7,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.CrudRepository;
-import org.springframework.stereotype.Repository;
 import tn.esprit.autoloc.service.IAgenceService;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;

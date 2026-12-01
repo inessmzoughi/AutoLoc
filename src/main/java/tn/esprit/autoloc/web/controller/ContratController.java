@@ -25,6 +25,12 @@ public class ContratController {
         return service.findAll();
     }
 
+    @Operation(summary = "Lister les contrats signés durant l'année en cours")
+    @GetMapping("annee-en-cours")
+    public List<Contrat> findSignedThisYear() {
+        return service.findSignedThisYear();
+    }
+
     @Operation(summary = "Consulter un contrat")
     @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     @GetMapping("{id}")

@@ -9,6 +9,11 @@ import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.exception.NonUniqueResourceException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.dto.AgenceVehiculeCount;
+
+import java.util.List;
 
 @Primary
 @Service
@@ -16,12 +21,14 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         implements IAgenceService {
 
     private final IVehiculeService vehiculeService;
+    private final IAgenceRepository agenceRepository;
 
     // Constructeur avec injection des dépendances
     public AgenceServiceImpl(IAgenceRepository repository,
                              IVehiculeService vehiculeService) {
         super(repository);
         this.vehiculeService = vehiculeService;
+        this.agenceRepository = repository;
     }
 
     @Override
@@ -49,6 +56,28 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
                 && Utils.isNotEmpty(agence.getVille())
                 && Utils.isNotEmpty(agence.getAdresse())
                 && Utils.isNotEmpty(agence.getTelephone());
+    }
+
+    @Override
+    public Agence findByNomExact(String nom) {
+        List<Agence> resultats = agenceRepository.findAllByNom(nom);
+        if (resultats.isEmpty()) {
+            throw new ResourceNotFoundException("nom", nom);
+        }
+        if (resultats.size() > 1) {
+            throw new NonUniqueResourceException("Plusieurs agences portent le nom : " + nom);
+        }
+        return resultats.get(0);
+    }
+
+    @Override
+    public List<Agence> findByAdressePartielle(String adresse) {
+        return agenceRepository.findAllByAdresseContainingIgnoreCase(adresse);
+    }
+
+    @Override
+    public List<AgenceVehiculeCount> findAgencesWithVehicleCounts() {
+        return agenceRepository.findAgencesWithVehicleCounts();
     }
 
     @Override

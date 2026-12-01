@@ -7,6 +7,8 @@ import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.exception.ApiException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.exception.NonUniqueResourceException;
+import tn.esprit.autoloc.repository.dto.AgenceVehiculeCount;
 import java.util.List;
 
 @Service
@@ -73,5 +75,27 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public boolean hasVehicules(Long id) {
         return !findById(id).getVehicules().isEmpty();
+    }
+
+    @Override
+    public Agence findByNomExact(String nom) {
+        List<Agence> resultats = agenceRepository.findAllByNom(nom);
+        if (resultats.isEmpty()) {
+            throw new ResourceNotFoundException("nom", nom);
+        }
+        if (resultats.size() > 1) {
+            throw new NonUniqueResourceException("Plusieurs agences portent le nom : " + nom);
+        }
+        return resultats.get(0);
+    }
+
+    @Override
+    public List<Agence> findByAdressePartielle(String adresse) {
+        return agenceRepository.findAllByAdresseContainingIgnoreCase(adresse);
+    }
+
+    @Override
+    public List<AgenceVehiculeCount> findAgencesWithVehicleCounts() {
+        return agenceRepository.findAgencesWithVehicleCounts();
     }
 }

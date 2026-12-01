@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.repository.dto.AgenceVehiculeCount;
 
 import java.util.List;
 
@@ -24,6 +25,24 @@ public class AgenceController {
     @GetMapping
     public List<Agence> findAll() {
         return agenceService.findAll();
+    }
+
+    @Operation(summary = "Rechercher une agence par nom exact")
+    @GetMapping("recherche/nom")
+    public Agence findByNomExact(@RequestParam String nom) {
+        return agenceService.findByNomExact(nom);
+    }
+
+    @Operation(summary = "Rechercher les agences par une partie d'adresse")
+    @GetMapping("recherche/adresse")
+    public List<Agence> findByAdressePartielle(@RequestParam String partie) {
+        return agenceService.findByAdressePartielle(partie);
+    }
+
+    @Operation(summary = "Lister les agences avec le nombre de leurs véhicules")
+    @GetMapping("vehicules/effectif")
+    public List<AgenceVehiculeCount> findAgencesWithVehicleCounts() {
+        return agenceService.findAgencesWithVehicleCounts();
     }
 
     @Operation(summary = "Consulter une agence par son identifiant")

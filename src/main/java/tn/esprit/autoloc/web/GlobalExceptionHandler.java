@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import jakarta.servlet.http.HttpServletRequest;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.exception.ApiException;
+import tn.esprit.autoloc.exception.NonUniqueResourceException;
 
 import java.time.LocalDateTime;
 
@@ -27,6 +28,16 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(NonUniqueResourceException.class)
+    public ResponseEntity<ErrorResponse> handleNonUniqueResource(
+            NonUniqueResourceException ex,
+            HttpServletRequest request) {
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(), HttpStatus.CONFLICT.value(), "Conflict",
+                ex.getMessage(), request.getRequestURI());
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
     @ExceptionHandler({IllegalArgumentException.class, ApiException.class})
     public ResponseEntity<ErrorResponse> handleBadRequest(
