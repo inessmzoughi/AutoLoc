@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,14 +39,14 @@ public class EquipementController {
     @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant déjà rempli")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Equipement create(@RequestBody Equipement equipement) {
+    public Equipement create(@Valid @RequestBody Equipement equipement) {
         return service.create(equipement);
     }
 
     @Operation(summary = "Modifier un équipement")
     @ApiResponse(responseCode = "404", description = "Équipement introuvable")
     @PutMapping("{id}")
-    public Equipement update(@PathVariable Long id, @RequestBody Equipement equipement) {
+    public Equipement update(@PathVariable Long id, @Valid @RequestBody Equipement equipement) {
         return service.update(id, equipement);
     }
 

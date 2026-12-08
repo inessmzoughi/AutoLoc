@@ -2,6 +2,8 @@ package tn.esprit.autoloc.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.DecimalMin;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -26,9 +28,11 @@ public class Contrat {
     private Long idContrat;
 
     @Column(nullable = false)
+    @NotNull
     private LocalDate dateSignature;
 
     @Column(nullable = false, precision = 10, scale = 2)
+    @NotNull @DecimalMin("0.0")
     private BigDecimal montantTotal;
 
     @Column(nullable = false)

@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -43,14 +45,14 @@ public class ContratController {
     @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant déjà rempli")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Contrat create(@RequestBody Contrat contrat) {
+    public Contrat create(@Valid @RequestBody Contrat contrat) {
         return service.create(contrat);
     }
 
     @Operation(summary = "Modifier un contrat")
     @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     @PutMapping("{id}")
-    public Contrat update(@PathVariable Long id, @RequestBody Contrat contrat) {
+    public Contrat update(@PathVariable Long id, @Valid @RequestBody Contrat contrat) {
         return service.update(id, contrat);
     }
 

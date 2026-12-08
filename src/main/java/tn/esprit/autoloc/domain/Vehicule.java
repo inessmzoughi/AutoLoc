@@ -56,4 +56,17 @@ public class Vehicule {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatutVehicule statut;
+
+    public void addEquipement(Equipement equipement) {
+        if (equipement != null) {
+            equipements.add(equipement);
+            equipement.getVehicules().add(this);
+        }
+    }
+
+    public void removeEquipement(Equipement equipement) {
+        if (equipement != null && equipements.remove(equipement)) {
+            equipement.getVehicules().remove(this);
+        }
+    }
 }

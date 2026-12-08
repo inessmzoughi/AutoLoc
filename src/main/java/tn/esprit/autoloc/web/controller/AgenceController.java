@@ -10,6 +10,11 @@ import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.repository.dto.AgenceVehiculeCount;
+import tn.esprit.autoloc.repository.dto.AgenceEmployeCount;
+import tn.esprit.autoloc.web.dto.UpdateAgenceEmployesRequest;
+import tn.esprit.autoloc.web.dto.AgenceDTO;
+import tn.esprit.autoloc.web.mapper.AgenceMapper;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -20,23 +25,24 @@ import java.util.List;
 public class AgenceController {
 
     private final IAgenceService agenceService;
+    private final AgenceMapper agenceMapper;
 
     @Operation(summary = "Lister toutes les agences")
     @GetMapping
-    public List<Agence> findAll() {
-        return agenceService.findAll();
+    public List<AgenceDTO> findAll() {
+        return agenceMapper.toDtos(agenceService.findAll());
     }
 
     @Operation(summary = "Rechercher une agence par nom exact")
     @GetMapping("recherche/nom")
-    public Agence findByNomExact(@RequestParam String nom) {
-        return agenceService.findByNomExact(nom);
+    public AgenceDTO findByNomExact(@RequestParam String nom) {
+        return agenceMapper.toDto(agenceService.findByNomExact(nom));
     }
 
     @Operation(summary = "Rechercher les agences par une partie d'adresse")
     @GetMapping("recherche/adresse")
-    public List<Agence> findByAdressePartielle(@RequestParam String partie) {
-        return agenceService.findByAdressePartielle(partie);
+    public List<AgenceDTO> findByAdressePartielle(@RequestParam String partie) {
+        return agenceMapper.toDtos(agenceService.findByAdressePartielle(partie));
     }
 
     @Operation(summary = "Lister les agences avec le nombre de leurs véhicules")
@@ -45,12 +51,32 @@ public class AgenceController {
         return agenceService.findAgencesWithVehicleCounts();
     }
 
+    @Operation(summary = "Lister les agences avec leur effectif déclaré et le nombre réel d'employés")
+    @GetMapping("employes/effectifs")
+    public List<AgenceEmployeCount> findAgencesWithEmployeeCounts() {
+        return agenceService.findAgencesWithEmployeeCounts();
+    }
+
+    @Operation(summary = "Contrôler les effectifs et rapporter les incohérences")
+    @GetMapping("rapport-effectifs")
+    public List<String> controlerEffectifs() {
+        return agenceService.controlerEffectifEtRapporterIncoherences();
+    }
+
+    @Operation(summary = "Mettre à jour une agence et lui ajouter des employés")
+    @PutMapping("{id}/employes")
+    public Agence updateAvecNouveauxEmployes(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateAgenceEmployesRequest request) {
+        return agenceService.updateAvecNouveauxEmployes(id, request.agence(), request.employes());
+    }
+
     @Operation(summary = "Consulter une agence par son identifiant")
     @ApiResponse(responseCode = "200", description = "Agence trouvée")
     @ApiResponse(responseCode = "404", description = "Agence introuvable")
     @GetMapping("{id}")
-    public Agence findById(@PathVariable Long id) {
-        return agenceService.findById(id);
+    public AgenceDTO findById(@PathVariable Long id) {
+        return agenceMapper.toDto(agenceService.findById(id));
     }
 
     @Operation(summary = "Ajouter une agence")
@@ -58,16 +84,16 @@ public class AgenceController {
     @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant déjà rempli")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Agence create(@RequestBody Agence agence) {
-        return agenceService.create(agence);
+    public AgenceDTO create(@Valid @RequestBody AgenceDTO agence) {
+        return agenceMapper.toDto(agenceService.create(agenceMapper.toEntity(agence)));
     }
 
     @Operation(summary = "Modifier une agence")
     @ApiResponse(responseCode = "200", description = "Agence modifiée")
     @ApiResponse(responseCode = "404", description = "Agence introuvable")
     @PutMapping("{id}")
-    public Agence update(@PathVariable Long id, @RequestBody Agence agence) {
-        return agenceService.update(id, agence);
+    public AgenceDTO update(@PathVariable Long id, @Valid @RequestBody AgenceDTO agence) {
+        return agenceMapper.toDto(agenceService.update(id, agenceMapper.toEntity(agence)));
     }
 
     @Operation(summary = "Supprimer une agence")

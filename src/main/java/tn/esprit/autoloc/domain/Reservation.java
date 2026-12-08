@@ -2,6 +2,7 @@ package tn.esprit.autoloc.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -17,11 +18,13 @@ public class Reservation {
     @JsonIgnoreProperties("reservations")
     @ManyToOne
     @JoinColumn(name = "client_id")
+    @NotNull
     private Client client;
 
     @JsonIgnoreProperties({"agence", "reservations", "equipements"})
     @ManyToOne
     @JoinColumn(name = "vehicule_id")
+    @NotNull
     private Vehicule vehicule;
 
     @JsonIgnoreProperties("paiements")
@@ -34,12 +37,15 @@ public class Reservation {
     private Long idReservation;
 
     @Column(nullable = false)
+    @NotNull
     private LocalDate dateDebut;
 
     @Column(nullable = false)
+    @NotNull
     private LocalDate dateFin;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
+    @NotNull
     private StatutReservation statut;
 }

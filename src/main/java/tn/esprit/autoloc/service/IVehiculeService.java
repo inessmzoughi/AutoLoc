@@ -13,4 +13,7 @@ public interface IVehiculeService extends IGenericService<Vehicule, Long> {
     List<String> findDistinctMarques();
     List<Vehicule> findAboveAveragePrice();
     Vehicule createDefault();
+    Vehicule desaffecterAgence(Long id);
+    Vehicule affecterAgence(Long id, Long idAgence);
+    Vehicule affecterEquipement(Long id, Long idEquipement);
 }

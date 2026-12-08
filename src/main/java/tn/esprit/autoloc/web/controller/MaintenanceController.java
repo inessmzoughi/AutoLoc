@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,14 +39,14 @@ public class MaintenanceController {
     @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant déjà rempli")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Maintenance create(@RequestBody Maintenance maintenance) {
+    public Maintenance create(@Valid @RequestBody Maintenance maintenance) {
         return service.create(maintenance);
     }
 
     @Operation(summary = "Modifier une maintenance")
     @ApiResponse(responseCode = "404", description = "Maintenance introuvable")
     @PutMapping("{id}")
-    public Maintenance update(@PathVariable Long id, @RequestBody Maintenance maintenance) {
+    public Maintenance update(@PathVariable Long id, @Valid @RequestBody Maintenance maintenance) {
         return service.update(id, maintenance);
     }
 

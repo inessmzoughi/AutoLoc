@@ -1,28 +1,44 @@
 package tn.esprit.autoloc.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
+import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.exception.NonUniqueResourceException;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.calcul.VehiculeStrategieOffre;
 import org.springframework.data.domain.Sort;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
 
     private final IVehiculeRepository vehiculeRepository;
+    private final IAgenceRepository agenceRepository;
+    private final IEquipementRepository equipementRepository;
+    private final Map<String, VehiculeStrategieOffre> strategiesOffre;
 
-    public VehiculeServiceImpl(IVehiculeRepository repository) {
+    public VehiculeServiceImpl(IVehiculeRepository repository,
+                               IAgenceRepository agenceRepository,
+                               IEquipementRepository equipementRepository,
+                               Map<String, VehiculeStrategieOffre> strategiesOffre) {
         super(repository);
         this.vehiculeRepository = repository;
+        this.agenceRepository = agenceRepository;
+        this.equipementRepository = equipementRepository;
+        this.strategiesOffre = strategiesOffre;
     }
 
     @Override
@@ -106,16 +122,43 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         vehicule.setStatut(StatutVehicule.DISPONIBLE);
         return create(vehicule);
     }
+
+    @Override
+    @Transactional
+    public Vehicule desaffecterAgence(Long id) {
+        Vehicule vehicule = findById(id);
+        vehicule.setAgence(null);
+        return vehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    @Transactional
+    public Vehicule affecterAgence(Long id, Long idAgence) {
+        Vehicule vehicule = findById(id);
+        Agence agence = agenceRepository.findById(idAgence)
+                .orElseThrow(() -> new ResourceNotFoundException(Agence.class, idAgence));
+        vehicule.setAgence(agence);
+        return vehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    @Transactional
+    public Vehicule affecterEquipement(Long id, Long idEquipement) {
+        Vehicule vehicule = findById(id);
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException(Equipement.class, idEquipement));
+        vehicule.addEquipement(equipement);
+        return vehiculeRepository.save(vehicule);
+    }
     @Override
     public double calculTarif(Vehicule vehicule, int jours, VehiculeOffre offre) {
-        double tarif = vehicule.getTarifJournalier().doubleValue();
-        return switch (offre) {
-            case STANDARD -> tarif * jours;
-            case WEEKEND -> tarif * 0.80 * jours;
-            case LONGUE_DUREE -> {
-                double total = tarif * 0.75 * jours;
-                yield total > 2000 ? total * 0.95 : total;
-            }
-        };
+        if (vehicule == null || vehicule.getTarifJournalier() == null || offre == null || jours < 0) {
+            throw new IllegalArgumentException("Le véhicule, l'offre et un nombre de jours positif sont requis.");
+        }
+        VehiculeStrategieOffre strategie = strategiesOffre.get(offre.name());
+        if (strategie == null) {
+            throw new IllegalArgumentException("Aucune stratégie définie pour l'offre " + offre);
+        }
+        return strategie.calcul(vehicule.getTarifJournalier().doubleValue(), jours);
     }
 }

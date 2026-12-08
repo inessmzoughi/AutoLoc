@@ -16,7 +16,7 @@ public interface IVehiculeRepository extends JpaRepository<Vehicule, Long> {
     List<Vehicule> findByImmatriculation(@Param("immatriculation") String immatriculation);
 
     @Query("select v from Vehicule v where v.agence is not null "
-            + "and (select count(e) from Employe e where e.agence = v.agence) >= :effectif")
+            + "and v.agence.effectif >= :effectif")
     List<Vehicule> findVehiculesByAgencySizeAtLeast(@Param("effectif") long effectif);
 
     @Query("select distinct v.marque from Vehicule v order by v.marque")
